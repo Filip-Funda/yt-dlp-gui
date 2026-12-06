@@ -111,6 +111,10 @@ private:
 
     void addArguments(const QString & url, const QString & directoryPath);
 
+    void simpleTabArguments();
+
+    void advancedTabArguments();
+
     void setLabelColor(QLabel * label, const QColor & color);
 
     void updateUIColors(bool isDark);

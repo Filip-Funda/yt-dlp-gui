@@ -194,106 +194,117 @@ void MainGUI::addArguments(const QString & url, const QString & directoryPath) {
     }
 
     if (ui->settingsTab->currentIndex() == 0) {
-        // SIMPLE tab is selected, AUDIO and VIDEO
-        QString format = getSelectedFormat();
-
-        if (ui->formatTabs->currentIndex() == 0) {
-            // AUDIO is selected
-            args << "-x";
-            if (format != "best") {
-                args << "--audio-format" << format;
-            }
-            args << "-f" << "ba";
-
-        } else {
-            // VIDEO is selected
-            args << "-f" << "bv+ba/b";
-
-            if (format == "mkv" || format == "webm") {
-                args << "--merge-output-format" << format;
-            } else {
-                // MP4, MOV, AVI, FLV - recode needed
-                args << "--recode-video" << format;
-            }
-        }
-
-        // SINGLE FILE AND PLAYLIST
-        if (ui->quantityTabs->currentIndex() == 0) {
-            // SINGLE download is selected
-            QString fileName = ui->fileNameInput->text().trimmed();
-
-            // disable path traversal and regex, protection against file rewrite
-            QString cleanFileName = sanitizeFilename(fileName);
-            args << "-o" << cleanFileName;
-
-        } else {
-            // PLAYLIST download is selected
-            if (ui->ignoreErrCheckBox->isChecked()) {
-                // ignore error if one video from playlist cannot be downloaded
-                args << "-i";
-            }
-
-            args << "--yes-playlist";
-        }
+        // SIMPLE tab is selected
+        simpleTabArguments();
     } else {
-        // ADVANCED tab is selected, AUDIO and VIDEO
-        QStringList mediaInfo = getAdvancedMediaInfo();
-        QString container = mediaInfo[0].toLower();
-        QString audioCodec = mediaInfo[1];
+        // ADVANCED tab is selected
+        advancedTabArguments();
 
-        if (ui->advancedFormatTabs->currentIndex() == 0) {
-            // AUDIO is selected
-            args << "-x";
-            args << "--audio-format" << container;
-            args << "-f" << QString("ba[acodec*=%1]").arg(audioCodec.toLower());
-
-        } else {
-            // VIDEO is selected
-            QString videoCodec = mediaInfo[2];
-
-            QString vFilter = QString("bv*[vcodec*=%1]").arg(videoCodec.toLower());
-            QString aFilter = QString("ba*[acodec*=%1]").arg(audioCodec.toLower());
-
-            args << "-f" << QString("%1+%2/b").arg(vFilter, aFilter);
-
-            args << "--merge-output-format" << container;
-        }
-
-        if (ui->advancedQuantityTabs->currentIndex() == 0) {
-            // SINGLE download is selected
-            QString advancedFileName = ui->advancedFileNameInput->toPlainText();
-            QString cleanFileName = sanitizeFilename(advancedFileName);
-            args << "-o" << cleanFileName;
-
-        } else {
-            // PLAYLIST download is selected
-
-            QString advancedFileName = ui->advancedPlaylistFileNameInput->toPlainText();
-            QString cleanFileName = sanitizeFilename(advancedFileName);
-
-            if (ui->ignoreAdvancedErrCheckBox->isChecked()) {
-                args << "-i";
-            }
-
-            if (ui->createFolderCheckBox->isChecked()) {
-                if (advancedFileName.isEmpty()) {
-                    cleanFileName = "%(playlist)s/%(title)s.%(ext)s";
-                } else {
-                    cleanFileName = "%(playlist)s/" + cleanFileName;
-                }
-            } else if (advancedFileName.isEmpty()) {
-                cleanFileName = "%(title)s.%(ext)s";
-            }
-
-            if (!cleanFileName.isEmpty()) {
-                args << "-o" << cleanFileName;
-            }
-
-            args << "--yes-playlist";
-        }
     }
 
     args << url;
+}
+
+void MainGUI::simpleTabArguments() {
+    // AUDIO and VIDEO
+    QString format = getSelectedFormat();
+
+    if (ui->formatTabs->currentIndex() == 0) {
+        // AUDIO is selected
+        args << "-x";
+        if (format != "best") {
+            args << "--audio-format" << format;
+        }
+        args << "-f" << "ba";
+
+    } else {
+        // VIDEO is selected
+        args << "-f" << "bv+ba/b";
+
+        if (format == "mkv" || format == "webm") {
+            args << "--merge-output-format" << format;
+        } else {
+            // MP4, MOV, AVI, FLV - recode needed
+            args << "--recode-video" << format;
+        }
+    }
+
+    // SINGLE FILE AND PLAYLIST
+    if (ui->quantityTabs->currentIndex() == 0) {
+        // SINGLE download is selected
+        QString fileName = ui->fileNameInput->text().trimmed();
+
+        // disable path traversal and regex, protection against file rewrite
+        QString cleanFileName = sanitizeFilename(fileName);
+        args << "-o" << cleanFileName;
+
+    } else {
+        // PLAYLIST download is selected
+        if (ui->ignoreErrCheckBox->isChecked()) {
+            // ignore error if one video from playlist cannot be downloaded
+            args << "-i";
+        }
+
+        args << "--yes-playlist";
+    }
+}
+
+void MainGUI::advancedTabArguments() {
+    // AUDIO and VIDEO
+    QStringList mediaInfo = getAdvancedMediaInfo();
+    QString container = mediaInfo[0].toLower();
+    QString audioCodec = mediaInfo[1];
+
+    if (ui->advancedFormatTabs->currentIndex() == 0) {
+        // AUDIO is selected
+        args << "-x";
+        args << "--audio-format" << container;
+        args << "-f" << QString("ba[acodec*=%1]").arg(audioCodec.toLower());
+
+    } else {
+        // VIDEO is selected
+        QString videoCodec = mediaInfo[2];
+
+        QString vFilter = QString("bv*[vcodec*=%1]").arg(videoCodec.toLower());
+        QString aFilter = QString("ba*[acodec*=%1]").arg(audioCodec.toLower());
+
+        args << "-f" << QString("%1+%2/b").arg(vFilter, aFilter);
+
+        args << "--merge-output-format" << container;
+    }
+
+    if (ui->advancedQuantityTabs->currentIndex() == 0) {
+        // SINGLE download is selected
+        QString advancedFileName = ui->advancedFileNameInput->toPlainText();
+        QString cleanFileName = sanitizeFilename(advancedFileName);
+        args << "-o" << cleanFileName;
+
+    } else {
+        // PLAYLIST download is selected
+
+        QString advancedFileName = ui->advancedPlaylistFileNameInput->toPlainText();
+        QString cleanFileName = sanitizeFilename(advancedFileName);
+
+        if (ui->ignoreAdvancedErrCheckBox->isChecked()) {
+            args << "-i";
+        }
+
+        if (ui->createFolderCheckBox->isChecked()) {
+            if (advancedFileName.isEmpty()) {
+                cleanFileName = "%(playlist)s/%(title)s.%(ext)s";
+            } else {
+                cleanFileName = "%(playlist)s/" + cleanFileName;
+            }
+        } else if (advancedFileName.isEmpty()) {
+            cleanFileName = "%(title)s.%(ext)s";
+        }
+
+        if (!cleanFileName.isEmpty()) {
+            args << "-o" << cleanFileName;
+        }
+
+        args << "--yes-playlist";
+    }
 }
 
 QString MainGUI::sanitizeFilename(const QString & filename) {
