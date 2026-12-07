@@ -7,19 +7,27 @@
 #include <QUrl>
 #include <QDir>
 
+QStringList MainGUI::addHomebrewPaths() const {
+    QStringList extraPaths;
+    extraPaths << "/opt/homebrew/bin";   // for homebrew downloads (Apple Silicon)
+    extraPaths << "/usr/local/bin";      // for homebrew downloads (Intel) and MacPorts
+    return extraPaths;
+}
+
 void MainGUI::detectBinaries(bool silent) {
     bool ytdlpFound = false;
     bool ffmpegFound = false;
     bool jsRuntimeFound = false;
 
     // find needed binaries, disable download if not found
+    // --- yt-dlp ---
+
     ytdlpPath = QStandardPaths::findExecutable("yt-dlp");
     if (ytdlpPath.isEmpty()) {
         QStringList extraPaths;
 
 #if defined(Q_OS_MACOS)
-        extraPaths << "/opt/homebrew/bin";   // for homebrew downloads (Apple Silicon)
-        extraPaths << "/usr/local/bin";      // for homebrew downloads (Intel) and MacPorts
+        extraPaths = addHomebrewPaths();
 #endif
 
         if (!extraPaths.isEmpty()) {
@@ -31,13 +39,14 @@ void MainGUI::detectBinaries(bool silent) {
         ytdlpFound = true;
     }
 
+    // --- ffmpeg ---
+
     ffmpegPath = QStandardPaths::findExecutable("ffmpeg");
     if (ffmpegPath.isEmpty()) {
         QStringList extraPaths;
 
 #if defined(Q_OS_MACOS)
-        extraPaths << "/opt/homebrew/bin";   // for homebrew downloads (Apple Silicon)
-        extraPaths << "/usr/local/bin";      // for homebrew downloads (Intel) and MacPorts
+        extraPaths = addHomebrewPaths();
 #endif
 
         if (!extraPaths.isEmpty()) {
@@ -49,6 +58,8 @@ void MainGUI::detectBinaries(bool silent) {
         ffmpegFound = true;
     }
 
+    // --- js runtime ---
+
     jsRuntimePath = QStandardPaths::findExecutable("node");
     if (jsRuntimePath.isEmpty()) {
         jsRuntimePath = QStandardPaths::findExecutable("deno");
@@ -58,9 +69,9 @@ void MainGUI::detectBinaries(bool silent) {
         QStringList extraPaths;
 
 #if defined(Q_OS_MACOS)
-        extraPaths << "/opt/homebrew/bin";   // for homebrew downloads (Apple Silicon)
-        extraPaths << "/usr/local/bin";      // for homebrew downloads (Intel) and MacPorts
+        extraPaths = addHomebrewPaths();
 #endif
+
         jsRuntimePath = QStandardPaths::findExecutable("node", extraPaths);
         if (jsRuntimePath.isEmpty()) {
             jsRuntimePath = QStandardPaths::findExecutable("deno", extraPaths);
@@ -71,7 +82,11 @@ void MainGUI::detectBinaries(bool silent) {
         jsRuntimeFound = true;
     }
 
-    if (!ffmpegFound || !ytdlpFound || !jsRuntimeFound) {
+    processFoundBinaries(ytdlpFound, ffmpegFound, jsRuntimeFound, silent);
+}
+
+void MainGUI::processFoundBinaries(bool ytdlpFound, bool ffmpegFound, bool jsRuntimeFound, bool silent) {
+    if (!ytdlpFound || !ffmpegFound || !jsRuntimeFound) {
         if (!silent) {
             QStringList missingBinaries;
 

@@ -103,7 +103,11 @@ private:
 
     StatusColor currentStatusColor = StatusColor::White;
 
+    QStringList addHomebrewPaths() const;
+
     void detectBinaries(bool silent = true);
+
+    void processFoundBinaries(bool ytdlpFound, bool ffmpegFound, bool jsRuntimeFound, bool silent);
 
     QString getSelectedFormat() const;
 
