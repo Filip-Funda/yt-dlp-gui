@@ -32,7 +32,6 @@ MainGUI::MainGUI(QWidget *parent)
 
     // set detect binaries button invsible by default
     ui->detectButton->hide();
-    ui->detectButton->setEnabled(false);
 
     // set language automatically from system
     const QStringList uiLanguages = QLocale::system().uiLanguages();
@@ -86,8 +85,6 @@ MainGUI::MainGUI(QWidget *parent)
 
     // automatically detect binaries
     detectBinaries(true);
-
-
 }
 
 bool MainGUI::eventFilter(QObject * obj, QEvent * event) {
@@ -221,11 +218,9 @@ void MainGUI::on_downloadButton_clicked() {
 
         ui->status->setText(tr("Failed to start download!"));
         ui->downloadButton->setEnabled(true);
-        //ui->downloadButton->setCursor(Qt::PointingHandCursor);
 
         ui->downloadButton->setText(tr("Download"));
         ui->directoryButton->setEnabled(true);
-        //ui->directoryButton->setCursor(Qt::PointingHandCursor);
         return;
     }
 
@@ -340,9 +335,7 @@ void MainGUI::updateUIColors(bool isDark) {
 
 void MainGUI::setButtonsEnabled(bool enabled) {
     ui->downloadButton->setEnabled(enabled);
-    //ui->downloadButton->setCursor(enabled ? Qt::PointingHandCursor : Qt::ArrowCursor);
     ui->directoryButton->setEnabled(enabled);
-    //ui->directoryButton->setCursor(enabled ? Qt::PointingHandCursor : Qt::ArrowCursor);
 }
 
 // will change in next release

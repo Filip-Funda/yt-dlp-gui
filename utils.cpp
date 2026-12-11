@@ -131,6 +131,7 @@ void MainGUI::processFoundBinaries(bool ytdlpFound, bool ffmpegFound, bool jsRun
     }
 }
 
+// will change in the next release
 QString MainGUI::getSelectedFormat() const {
     // Audio tab
     if (ui->formatTabs->currentIndex() == 0) {
