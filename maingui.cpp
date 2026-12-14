@@ -338,6 +338,14 @@ void MainGUI::setButtonsEnabled(bool enabled) {
     ui->directoryButton->setEnabled(enabled);
 }
 
+void MainGUI::enableMediaSettings(const QString & url) {
+    ui->settingsTab->setEnabled(false);
+
+    if (isValidUrl(url)) {
+
+    }
+}
+
 // will change in next release
 void MainGUI::showAvailableCodecs() {
     // ADVANCED tab has to be selected

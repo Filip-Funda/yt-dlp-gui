@@ -125,6 +125,8 @@ private:
 
     void setButtonsEnabled(bool enabled);
 
+    void enableMediaSettings(const QString & url);
+
     void showAvailableCodecs();
 
     static QString sanitizeFilename(const QString & filename);
