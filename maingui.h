@@ -7,6 +7,7 @@
 #include <QtWidgets/qlabel.h>
 #include <QTranslator>
 #include <QEvent>
+#include <QTimer>
 
 
 QT_BEGIN_NAMESPACE
@@ -39,6 +40,8 @@ private slots:
     void onProcessFinished(int exitCode, QProcess::ExitStatus exitStatus);
 
     void onProcessNewOutput();
+
+    void enableMediaSettings(const QString & url);
 
     void on_enButton_clicked();
 
@@ -82,6 +85,8 @@ private:
 
     static const QRegularExpression progressRegex;
 
+    QTimer * debounceTimer;
+
     enum class StatusState {
         Waiting,
         BinariesNotFound,
@@ -124,8 +129,6 @@ private:
     void updateUIColors(bool isDark);
 
     void setButtonsEnabled(bool enabled);
-
-    void enableMediaSettings(const QString & url);
 
     void showAvailableCodecs();
 

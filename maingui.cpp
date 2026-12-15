@@ -16,7 +16,6 @@
 #include <QFile>
 #include <QKeyEvent>
 #include <QFontMetrics>
-
 #include <QTimer>
 
 
@@ -51,6 +50,37 @@ MainGUI::MainGUI(QWidget *parent)
     auto hints = QGuiApplication::styleHints();
     connect(hints, &QStyleHints::colorSchemeChanged, this, [this](Qt::ColorScheme scheme) {
         updateUIColors(scheme == Qt::ColorScheme::Dark);
+    });
+
+    // create timer to wait when user stops typing
+    debounceTimer = new QTimer(this);
+    debounceTimer->setSingleShot(true);
+
+    connect(ui->urlInput, &QLineEdit::textChanged, this, [this](const QString & url) {
+        debounceTimer->stop();
+
+        ui->settingsTab->setEnabled(false);
+        setButtonsEnabled(false);
+
+        QString trimmedUrl = url.trimmed();
+        if (trimmedUrl.isEmpty()) {
+            ui->errorLabel->hide();
+            return;
+        }
+
+        if (!isValidUrl(trimmedUrl)) {
+            ui->errorLabel->setText(tr("Invalid URL!"));
+            ui->errorLabel->show();
+            return;
+        }
+
+        ui->errorLabel->hide();
+        debounceTimer->start(700);
+    });
+
+    // when user stopped typing, call enable media settings method
+    connect(debounceTimer, &QTimer::timeout, this, [this]() {
+        enableMediaSettings(ui->urlInput->text().trimmed());
     });
 
     // initial color update
@@ -342,30 +372,22 @@ void MainGUI::setButtonsEnabled(bool enabled) {
 }
 
 void MainGUI::enableMediaSettings(const QString & url) {
-    ui->urlInput->setEnabled(false);
-    ui->urlLabel->setEnabled(false);
-
     ui->settingsTab->setEnabled(false);
     setButtonsEnabled(false);
     ui->errorLabel->hide();
 
-    bool isValid = false;
-
-    if (isValidUrl(url)) {
-        // if everything ok, enable settings tab (populate first) and download button
-    }
-
     // sleep for testing
-    QTimer::singleShot(3000, this, [this, isValid]() {
-        if (!isValid) {
-            ui->errorLabel->setText(tr("Invalid URL!"));
+    QTimer::singleShot(3000, this, [this]() {
+        bool fetchSuccess = true;
+
+        if (fetchSuccess) {
+            ui->errorLabel->hide();
+            ui->settingsTab->setEnabled(true);
+            setButtonsEnabled(true);
+        } else {
+            ui->errorLabel->setText(tr("Failed to load media info!"));
             ui->errorLabel->show();
         }
-
-        ui->urlInput->setEnabled(true);
-        ui->urlInput->setFocus();
-        ui->urlLabel->setEnabled(true);
-        setButtonsEnabled(true);
     });
 }
 
