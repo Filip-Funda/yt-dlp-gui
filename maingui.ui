@@ -143,6 +143,9 @@ QPushButton:hover {
       </item>
       <item>
        <widget class="QLabel" name="urlLabel">
+        <property name="enabled">
+         <bool>true</bool>
+        </property>
         <property name="text">
          <string>URL:</string>
         </property>
@@ -1268,6 +1271,9 @@ QTextEdit:focus {
       </item>
       <item>
        <widget class="QPushButton" name="downloadButton">
+        <property name="enabled">
+         <bool>true</bool>
+        </property>
         <property name="cursor">
          <cursorShape>ArrowCursor</cursorShape>
         </property>

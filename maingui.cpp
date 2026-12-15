@@ -17,6 +17,9 @@
 #include <QKeyEvent>
 #include <QFontMetrics>
 
+#include <QTimer>
+
+
 MainGUI::MainGUI(QWidget *parent)
     : QMainWindow(parent)
     , ui(new Ui::MainGUI)
@@ -339,11 +342,31 @@ void MainGUI::setButtonsEnabled(bool enabled) {
 }
 
 void MainGUI::enableMediaSettings(const QString & url) {
+    ui->urlInput->setEnabled(false);
+    ui->urlLabel->setEnabled(false);
+
     ui->settingsTab->setEnabled(false);
+    setButtonsEnabled(false);
+    ui->errorLabel->hide();
+
+    bool isValid = false;
 
     if (isValidUrl(url)) {
-
+        // if everything ok, enable settings tab (populate first) and download button
     }
+
+    // sleep for testing
+    QTimer::singleShot(3000, this, [this, isValid]() {
+        if (!isValid) {
+            ui->errorLabel->setText(tr("Invalid URL!"));
+            ui->errorLabel->show();
+        }
+
+        ui->urlInput->setEnabled(true);
+        ui->urlInput->setFocus();
+        ui->urlLabel->setEnabled(true);
+        setButtonsEnabled(true);
+    });
 }
 
 // will change in next release
