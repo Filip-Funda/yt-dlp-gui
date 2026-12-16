@@ -130,6 +130,8 @@ private:
 
     void setButtonsEnabled(bool enabled);
 
+    void fetchCodecs(const QString & url);
+
     void showAvailableCodecs();
 
     static QString sanitizeFilename(const QString & filename);

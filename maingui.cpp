@@ -371,10 +371,21 @@ void MainGUI::setButtonsEnabled(bool enabled) {
     ui->directoryButton->setEnabled(enabled);
 }
 
+struct MediaCodecs {
+    QStringList videoCodecs;
+    QStringList audioCodecs;
+};
+
+void MainGUI::fetchCodecs(const QString & url) {
+
+}
+
 void MainGUI::enableMediaSettings(const QString & url) {
     ui->settingsTab->setEnabled(false);
     setButtonsEnabled(false);
     ui->errorLabel->hide();
+
+    // fetch codecs here
 
     // sleep for testing
     QTimer::singleShot(3000, this, [this]() {
