@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16)
 
-project(yt-dlp-gui VERSION 0.3.1 LANGUAGES CXX)
+project(yt-dlp-gui VERSION 0.4.0 LANGUAGES CXX)
 
 set(CMAKE_AUTOUIC ON)
 set(CMAKE_AUTOMOC ON)
