@@ -71,7 +71,8 @@ private slots:
 
 private:
     Ui::MainGUI *ui;
-    QProcess *process;
+    QProcess * process = nullptr;
+    QProcess * m_probeProcess = nullptr;
     QTranslator appTranslator;
 
     QString ytdlpPath;
@@ -130,7 +131,14 @@ private:
 
     void setButtonsEnabled(bool enabled);
 
+    struct MediaCodecs {
+        QStringList videoCodecs;
+        QStringList audioCodecs;
+    };
+
     void fetchCodecs(const QString & url);
+
+    void onCodecsFetched(bool success, const MediaCodecs &codecs);
 
     void showAvailableCodecs();
 

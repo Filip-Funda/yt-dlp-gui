@@ -17,6 +17,11 @@
 #include <QKeyEvent>
 #include <QFontMetrics>
 #include <QTimer>
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QJsonArray>
+#include <QJsonValue>
+#include <QSet>
 
 
 MainGUI::MainGUI(QWidget *parent)
@@ -37,7 +42,7 @@ MainGUI::MainGUI(QWidget *parent)
 
     // set language automatically from system
     const QStringList uiLanguages = QLocale::system().uiLanguages();
-    for (const QString &locale : uiLanguages) {
+    for (const QString & locale : uiLanguages) {
         const QString baseName = "yt-dlp-gui_" + QLocale(locale).name();
 
         if (appTranslator.load(":/i18n/" + baseName)) {
@@ -371,38 +376,98 @@ void MainGUI::setButtonsEnabled(bool enabled) {
     ui->directoryButton->setEnabled(enabled);
 }
 
-struct MediaCodecs {
-    QStringList videoCodecs;
-    QStringList audioCodecs;
-};
-
 void MainGUI::fetchCodecs(const QString & url) {
+    // if process already running, cancel it so result dont get mixed
+    if (m_probeProcess) {
+        m_probeProcess->disconnect();
+        m_probeProcess->kill();
+        m_probeProcess->deleteLater();
+    }
 
+    m_probeProcess = new QProcess(this);
+
+    connect(m_probeProcess, &QProcess::finished, this, [this](int exitCode, QProcess::ExitStatus status) {
+        QProcess * proc = m_probeProcess;
+        m_probeProcess = nullptr;
+        proc->deleteLater();
+
+        if (status != QProcess::NormalExit || exitCode != 0) {
+            onCodecsFetched(false, {});
+            return;
+        }
+
+        QJsonDocument doc = QJsonDocument::fromJson(proc->readAllStandardOutput());
+        if (doc.isNull() || !doc.isObject()) {
+            onCodecsFetched(false, {});
+            return;
+        }
+
+        const QJsonObject rootObj = doc.object();
+        const QJsonArray formats = rootObj.value("formats").toArray();
+
+        QSet<QString> vCodecs, aCodecs;
+
+        for (const auto & val : formats) {
+            QJsonObject fmt = val.toObject();
+            QString vc = fmt["vcodec"].toString();
+            QString ac = fmt["acodec"].toString();
+
+            if (!vc.isEmpty() && vc != "none") vCodecs.insert(vc);
+            if (!ac.isEmpty() && ac != "none") aCodecs.insert(ac);
+        }
+
+        onCodecsFetched(true, {vCodecs.values(), aCodecs.values()});
+    });
+
+    connect(m_probeProcess, &QProcess::errorOccurred, this, [this](QProcess::ProcessError) {
+        if (m_probeProcess) {
+            m_probeProcess->deleteLater();
+            m_probeProcess = nullptr;
+        }
+        onCodecsFetched(false, {});
+    });
+
+
+    m_probeProcess->start(ytdlpPath, {"-J", "--no-warnings", url});
 }
 
-void MainGUI::enableMediaSettings(const QString & url) {
+void MainGUI::onCodecsFetched(bool fetchSuccess, const MediaCodecs & codecs) {
+    if (fetchSuccess) {
+        ui->errorLabel->hide();
+
+        // ----- only for testing ------
+        qDebug() << "Audio";
+
+        for (const QString & acodec : codecs.audioCodecs) {
+            qDebug() << acodec;
+        }
+
+        qDebug() << "\nVideo";
+
+        for (const QString & vcodec : codecs.videoCodecs) {
+            qDebug() << vcodec;
+        }
+        // ------
+
+        // fill information here
+
+        ui->settingsTab->setEnabled(true);
+        setButtonsEnabled(true);
+    } else {
+        ui->errorLabel->setText(tr("Failed to load media info!"));
+        ui->errorLabel->show();
+    }
+}
+
+void MainGUI::enableMediaSettings(const QString &url) {
     ui->settingsTab->setEnabled(false);
     setButtonsEnabled(false);
     ui->errorLabel->hide();
 
-    // fetch codecs here
-
-    // sleep for testing
-    QTimer::singleShot(3000, this, [this]() {
-        bool fetchSuccess = true;
-
-        if (fetchSuccess) {
-            ui->errorLabel->hide();
-            ui->settingsTab->setEnabled(true);
-            setButtonsEnabled(true);
-        } else {
-            ui->errorLabel->setText(tr("Failed to load media info!"));
-            ui->errorLabel->show();
-        }
-    });
+    fetchCodecs(url);
 }
 
-// will change in next release
+// soon to be deprecated
 void MainGUI::showAvailableCodecs() {
     // ADVANCED tab has to be selected
     if (ui->settingsTab->currentIndex() == 1) {
