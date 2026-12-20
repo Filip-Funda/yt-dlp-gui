@@ -376,6 +376,20 @@ void MainGUI::setButtonsEnabled(bool enabled) {
     ui->directoryButton->setEnabled(enabled);
 }
 
+QString MainGUI::normalizeCodec(const QString & raw) {
+    QString base = raw.section('.', 0, 0).toLower();
+    // video aliases
+    if (base == "vp09") return "vp9";
+    if (base == "vp08") return "vp8";
+    if (base == "hvc1" || base == "hev1") return "hevc";
+    if (base == "avc3") return "avc1";
+
+    // audio aliases
+    if (base == "ec-3" || base == "ac-3") return "ac3";
+
+    return base;
+}
+
 void MainGUI::fetchCodecs(const QString & url) {
     // if process already running, cancel it so result dont get mixed
     if (m_probeProcess) {
@@ -412,8 +426,8 @@ void MainGUI::fetchCodecs(const QString & url) {
             QString vc = fmt["vcodec"].toString();
             QString ac = fmt["acodec"].toString();
 
-            if (!vc.isEmpty() && vc != "none") vCodecs.insert(vc);
-            if (!ac.isEmpty() && ac != "none") aCodecs.insert(ac);
+            if (!vc.isEmpty() && vc != "none") vCodecs.insert(normalizeCodec(vc));
+            if (!ac.isEmpty() && ac != "none") aCodecs.insert(normalizeCodec(ac));
         }
 
         onCodecsFetched(true, {vCodecs.values(), aCodecs.values()});

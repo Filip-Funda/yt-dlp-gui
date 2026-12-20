@@ -136,6 +136,8 @@ private:
         QStringList audioCodecs;
     };
 
+    QString normalizeCodec(const QString & raw);
+
     void fetchCodecs(const QString & url);
 
     void onCodecsFetched(bool success, const MediaCodecs &codecs);
