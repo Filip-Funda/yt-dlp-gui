@@ -376,7 +376,7 @@ void MainGUI::setButtonsEnabled(bool enabled) {
     ui->directoryButton->setEnabled(enabled);
 }
 
-QString MainGUI::normalizeCodec(const QString & raw) {
+QString MainGUI::normalizeCodec(const QString & raw) const {
     QString base = raw.section('.', 0, 0).toLower();
     // video aliases
     if (base == "vp09") return "vp9";
@@ -389,6 +389,72 @@ QString MainGUI::normalizeCodec(const QString & raw) {
 
     return base;
 }
+
+QStringList MainGUI::getSupportedContainers(
+    const MediaCodecs & codecs,
+    bool audioOnly,
+    bool allowAudioTranscode,
+    const QString & selectedVCodec,
+    const QString & selectedACodec
+    ) const
+{
+    QStringList containers;
+
+    QSet<QString> v = selectedVCodec.isEmpty()
+        ? QSet<QString>(codecs.videoCodecs.begin(), codecs.videoCodecs.end())
+        : QSet<QString>{selectedVCodec};
+
+    QSet<QString> a = selectedACodec.isEmpty()
+        ? QSet<QString>(codecs.audioCodecs.begin(), codecs.audioCodecs.end())
+        : QSet<QString>{selectedACodec};
+
+    bool hasVideo = !v.isEmpty();
+    bool hasAudio = !a.isEmpty();
+
+    // AUDIO ONLY
+    if (audioOnly) {
+        if (!hasAudio) return containers;
+
+        if (a.contains("mp4a")) containers << "m4a";
+        if (a.contains("opus")) containers << "opus";
+        if (a.contains("vorbis")) containers << "ogg";
+        if (a.contains("mp3")) containers << "mp3";
+        if (a.contains("flac")) containers << "flac";
+        if (a.contains("wav") || a.contains("pcm")) containers << "wav";
+
+        if (allowAudioTranscode) {
+            if (!containers.contains("mp3")) containers << "mp3";
+            if (!containers.contains("m4a")) containers << "m4a";
+            if (!containers.contains("opus")) containers << "opus";
+            if (!containers.contains("flac")) containers << "flac";
+            if (!containers.contains("wav")) containers << "wav";
+        }
+
+        return containers;
+    }
+
+    // VIDEO
+    if (!hasVideo) return containers;
+
+    containers << "mkv"; // mkv is very universal
+
+    bool mp4VideoOk = v.contains("avc1") || v.contains("av01") || v.contains("hevc");
+    bool mp4AudioOk = !hasAudio || a.contains("mp4a") || a.contains("mp3") || a.contains("ac3");
+
+    if (mp4VideoOk && mp4AudioOk) {
+        containers << "mp4";
+    }
+
+    bool webmVideoOk = v.contains("vp9") || v.contains("vp8") || v.contains("av01");
+    bool webmAudioOk = !hasAudio || a.contains("opus") || a.contains("vorbis");
+
+    if (webmVideoOk && webmAudioOk) {
+        containers << "webm";
+    }
+
+    return containers;
+}
+
 
 void MainGUI::fetchCodecs(const QString & url) {
     // if process already running, cancel it so result dont get mixed
@@ -448,19 +514,21 @@ void MainGUI::fetchCodecs(const QString & url) {
 void MainGUI::onCodecsFetched(bool fetchSuccess, const MediaCodecs & codecs) {
     if (fetchSuccess) {
         ui->errorLabel->hide();
+        m_currentCodecs = codecs;
 
         // ----- only for testing ------
-        qDebug() << "Audio";
 
-        for (const QString & acodec : codecs.audioCodecs) {
-            qDebug() << acodec;
-        }
+        qDebug() << "Audio:" << codecs.audioCodecs;
+        qDebug() << "Video:" << codecs.videoCodecs;
 
-        qDebug() << "\nVideo";
+        qDebug() << "AUTO Containers VIDEO:" << getSupportedContainers(m_currentCodecs, false);
 
-        for (const QString & vcodec : codecs.videoCodecs) {
-            qDebug() << vcodec;
-        }
+        qDebug() << "Containers VIDEO vp9 + opus:" << getSupportedContainers(m_currentCodecs, false, "vp9", "opus");
+
+        qDebug() << "AUTO Containers AUDIO NATIVE:" << getSupportedContainers(m_currentCodecs, true, false, "", "");
+
+        qDebug() << "AUTO Containers AUDIO RECODE:" << getSupportedContainers(m_currentCodecs, true, true, "", "");
+
         // ------
 
         // fill information here

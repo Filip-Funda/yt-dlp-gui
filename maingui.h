@@ -136,9 +136,19 @@ private:
         QStringList audioCodecs;
     };
 
-    QString normalizeCodec(const QString & raw);
+    MediaCodecs m_currentCodecs;
+
+    QString normalizeCodec(const QString & raw) const;
 
     void fetchCodecs(const QString & url);
+
+    QStringList getSupportedContainers(
+        const MediaCodecs & codecs,
+        bool audioOnly,
+        bool allowAudioTranscode = true,
+        const QString & selectedVCodec = QString(),
+        const QString & selectedACodec = QString()
+    ) const;
 
     void onCodecsFetched(bool success, const MediaCodecs &codecs);
 
