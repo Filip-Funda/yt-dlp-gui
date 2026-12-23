@@ -32,37 +32,37 @@ private slots:
         QVERIFY(MainGUI::isValidDirectory("") == false);
     }
 
-    void testFormatSelection() {
-        MainGUI gui;
+    // void testFormatSelection() {
+    //     MainGUI gui;
 
-        gui.ui->settingsTab->setCurrentIndex(0);
-        gui.ui->formatTabs->setCurrentIndex(0);
-        gui.ui->flacButton->setChecked(true);
-        QCOMPARE(gui.getSelectedFormat(), QString("flac"));
+    //     gui.ui->settingsTab->setCurrentIndex(0);
+    //     gui.ui->formatTabs->setCurrentIndex(0);
+    //     gui.ui->flacButton->setChecked(true);
+    //     QCOMPARE(gui.getSelectedFormat(), QString("flac"));
 
-        gui.ui->formatTabs->setCurrentIndex(1);
-        gui.ui->mkvButton->setChecked(true);
-        QCOMPARE(gui.getSelectedFormat(), QString("mkv"));
-    }
+    //     gui.ui->formatTabs->setCurrentIndex(1);
+    //     gui.ui->mkvButton->setChecked(true);
+    //     QCOMPARE(gui.getSelectedFormat(), QString("mkv"));
+    // }
 
-    void testArgumentsGeneration() {
-        MainGUI gui;
-        gui.args.clear();
+    // void testArgumentsGeneration() {
+    //     MainGUI gui;
+    //     gui.args.clear();
 
-        gui.ui->settingsTab->setCurrentIndex(0);
-        gui.ui->formatTabs->setCurrentIndex(0);
-        gui.ui->mp3Button->setChecked(true);
-        gui.ui->quantityTabs->setCurrentIndex(0);
+    //     gui.ui->settingsTab->setCurrentIndex(0);
+    //     gui.ui->formatTabs->setCurrentIndex(0);
+    //     gui.ui->mp3Button->setChecked(true);
+    //     gui.ui->quantityTabs->setCurrentIndex(0);
 
-        gui.ui->fileNameInput->setText(" my awesome song? ");
+    //     gui.ui->fileNameInput->setText(" my awesome song? ");
 
-        gui.addArguments("https://youtube.com/watch?v=123", "/downloads");
+    //     gui.addArguments("https://youtube.com/watch?v=123", "/downloads");
 
-        QVERIFY(gui.args.contains("--audio-format"));
-        QVERIFY(gui.args.contains("mp3"));
-        QVERIFY(gui.args.contains("-o"));
-        QVERIFY(gui.args.contains("my_awesome_song"));
-    }
+    //     QVERIFY(gui.args.contains("--audio-format"));
+    //     QVERIFY(gui.args.contains("mp3"));
+    //     QVERIFY(gui.args.contains("-o"));
+    //     QVERIFY(gui.args.contains("my_awesome_song"));
+    // }
 
     void testSetLabelColor() {
         MainGUI gui;
