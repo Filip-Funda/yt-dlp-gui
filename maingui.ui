@@ -201,7 +201,7 @@ QPushButton:hover {
     <item>
      <widget class="QTabWidget" name="settingsTab">
       <property name="enabled">
-       <bool>false</bool>
+       <bool>true</bool>
       </property>
       <property name="minimumSize">
        <size>
@@ -219,7 +219,7 @@ QPushButton:hover {
        <enum>QTabWidget::TabShape::Rounded</enum>
       </property>
       <property name="currentIndex">
-       <number>0</number>
+       <number>1</number>
       </property>
       <property name="iconSize">
        <size>
@@ -502,6 +502,9 @@ QPushButton:hover {
        <layout class="QVBoxLayout" name="verticalLayout_4">
         <item>
          <widget class="QTabWidget" name="advancedFormatTabs">
+          <property name="enabled">
+           <bool>true</bool>
+          </property>
           <property name="minimumSize">
            <size>
             <width>0</width>
@@ -578,7 +581,11 @@ QPushButton:hover {
                </widget>
               </item>
               <item>
-               <widget class="QComboBox" name="audioAudioCodecDropdown"/>
+               <widget class="QComboBox" name="audioAudioCodecDropdown">
+                <property name="enabled">
+                 <bool>true</bool>
+                </property>
+               </widget>
               </item>
              </layout>
             </item>
@@ -683,7 +690,7 @@ QPushButton:hover {
         <item>
          <widget class="QTabWidget" name="advancedQuantityTabs">
           <property name="currentIndex">
-           <number>1</number>
+           <number>0</number>
           </property>
           <widget class="QWidget" name="advancedSingleTab">
            <attribute name="title">
