@@ -146,11 +146,13 @@ private:
         const MediaCodecs & codecs,
         bool audioOnly,
         bool allowAudioTranscode = true,
-        const QString & selectedVCodec = QString(),
-        const QString & selectedACodec = QString()
+        const QString & selectedACodec = QString(),
+        const QString & selectedVCodec = QString()
     ) const;
 
-    void onCodecsFetched(bool success, const MediaCodecs &codecs);
+    void populateContainerComboBoxes(bool audioOnly);
+
+    void onCodecsFetched(bool success, const MediaCodecs & codecs);
 
     void showAvailableCodecs();
 

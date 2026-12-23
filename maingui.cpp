@@ -94,24 +94,22 @@ MainGUI::MainGUI(QWidget *parent)
     // progress bar not natively rendering in macOS (idk why), using Fusion style
     ui->progressBar->setStyle(QStyleFactory::create("Fusion"));
 
-    // automatically update available codecs
-    // connect(ui->audioContainerDropdown, &QComboBox::currentTextChanged, this, [this]() {
-    //     showAvailableCodecs();
-    // });
+    // automatically select compatible containers according to codecs
+    connect(ui->audioAudioCodecDropdown, &QComboBox::currentTextChanged, this, [this]() {
+        populateContainerComboBoxes(true);
+    });
 
-    // connect(ui->videoContainerDropdown, &QComboBox::currentTextChanged, this, [this]() {
-    //     showAvailableCodecs();
-    // });
+    connect(ui->videoAudioCodecDropdown, &QComboBox::currentTextChanged, this, [this]() {
+        populateContainerComboBoxes(false);
+    });
 
-    // connect(ui->advancedFormatTabs, &QTabWidget::currentChanged, this, [this]() {
-    //     showAvailableCodecs();
-    // });
+    connect(ui->videoVideoCodecDropdown, &QComboBox::currentTextChanged, this, [this]() {
+        populateContainerComboBoxes(false);
+    });
 
-    // connect(ui->settingsTab, &QTabWidget::currentChanged, this, [this]() {
-    //     showAvailableCodecs();
-    // });
-
-    // showAvailableCodecs();
+    connect(ui->canTranscodeAdvanced, &QCheckBox::checkStateChanged, this, [this]() {
+        populateContainerComboBoxes(true);
+    });
 
     // disable settings tab by default
     ui->settingsTab->setEnabled(false);
@@ -397,8 +395,8 @@ QStringList MainGUI::getSupportedContainers(
     const MediaCodecs & codecs,
     bool audioOnly,
     bool allowAudioTranscode,
-    const QString & selectedVCodec,
-    const QString & selectedACodec
+    const QString & selectedACodec,
+    const QString & selectedVCodec
     ) const
 {
     QStringList containers;
@@ -514,49 +512,47 @@ void MainGUI::fetchCodecs(const QString & url) {
     m_probeProcess->start(ytdlpPath, {"-J", "--no-warnings", url});
 }
 
+void MainGUI::populateContainerComboBoxes(bool audioOnly) {
+    QStringList containers;
+    bool canTranscode = ui->canTranscodeAdvanced->isChecked();
+
+    if (audioOnly) {
+        const QString selectedACodec = ui->audioAudioCodecDropdown->currentText();
+        containers = getSupportedContainers(m_currentCodecs, true, canTranscode, selectedACodec);
+
+        ui->audioContainerDropdown->clear();
+        ui->audioContainerDropdown->addItems(containers);
+    } else {
+        const QString selectedACodec = ui->videoAudioCodecDropdown->currentText();
+        const QString selectedVCodec = ui->videoVideoCodecDropdown->currentText();
+        containers = getSupportedContainers(m_currentCodecs, false, canTranscode, selectedACodec, selectedVCodec);
+
+        ui->videoContainerDropdown->clear();
+        ui->videoContainerDropdown->addItems(containers);
+    }
+}
+
 void MainGUI::onCodecsFetched(bool fetchSuccess, const MediaCodecs & codecs) {
     if (fetchSuccess) {
         ui->errorLabel->hide();
         m_currentCodecs = codecs;
 
-        // ----- only for testing ------
-
-        // qDebug() << "Audio:" << codecs.audioCodecs;
-        // qDebug() << "Video:" << codecs.videoCodecs;
-
-        // qDebug() << "AUTO Containers VIDEO:" << getSupportedContainers(m_currentCodecs, false);
-
-        // qDebug() << "Containers VIDEO vp9 + opus:" << getSupportedContainers(m_currentCodecs, false, "vp9", "opus");
-
-        // qDebug() << "AUTO Containers AUDIO NATIVE:" << getSupportedContainers(m_currentCodecs, true, false, "", "");
-
-        // qDebug() << "AUTO Containers AUDIO RECODE:" << getSupportedContainers(m_currentCodecs, true, true, "", "");
-
-        // ------
-
         // simple tab
 
+        // ------
 
         // advanced tab
 
         ui->audioAudioCodecDropdown->clear();
         ui->audioAudioCodecDropdown->addItems(codecs.audioCodecs);
 
-        qDebug() << codecs.audioCodecs;
-        qDebug() << ui->audioAudioCodecDropdown->count();
-        qDebug() << ui->audioAudioCodecDropdown->isEnabled();
-
         ui->videoAudioCodecDropdown->clear();
         ui->videoAudioCodecDropdown->addItems(codecs.audioCodecs);
-
-        // qDebug() << codecs.audioCodecs;
-        // qDebug() << ui->videoAudioCodecDropdown->count();
 
         ui->videoVideoCodecDropdown->clear();
         ui->videoVideoCodecDropdown->addItems(codecs.videoCodecs);
 
-        // qDebug() << codecs.videoCodecs;
-        // qDebug() << ui->videoVideoCodecDropdown->count();
+        // ------
 
         ui->settingsTab->setEnabled(true);
         setButtonsEnabled(true);
@@ -573,58 +569,6 @@ void MainGUI::enableMediaSettings(const QString &url) {
 
     fetchCodecs(url);
 }
-
-// // soon to be deprecated
-// void MainGUI::showAvailableCodecs() {
-//     // ADVANCED tab has to be selected
-//     if (ui->settingsTab->currentIndex() == 1) {
-//         if (ui->advancedFormatTabs->currentIndex() == 0) {
-//             // AUDIO is selected, set audio codecs
-//             ui->audioAudioCodecDropdown->clear();
-//             ui->audioAudioCodecDropdown->setEnabled(true);
-
-//             QString currentContainer = ui->audioContainerDropdown->currentText();
-//             if (currentContainer == "M4A") {
-//                 ui->audioAudioCodecDropdown->addItems({"mp4a", "aac", "alac"});
-//             } else if (currentContainer == "WAV") {
-//                 ui->audioAudioCodecDropdown->addItems({"pcm"});
-//             } else if (currentContainer == "OGG") {
-//                 ui->audioAudioCodecDropdown->addItems({"opus", "vorbis"});
-//             } else {
-//                 ui->audioAudioCodecDropdown->addItems({currentContainer.toLower()});
-//                 ui->audioAudioCodecDropdown->setEnabled(false);
-//             }
-//         } else {
-//             // VIDEO is selected, set audio and video codecs
-//             ui->videoAudioCodecDropdown->clear();
-//             ui->videoVideoCodecDropdown->clear();
-
-//             ui->videoAudioCodecDropdown->setEnabled(true);
-//             ui->videoVideoCodecDropdown->setEnabled(true);
-
-//             QString currentContainer = ui->videoContainerDropdown->currentText();
-//             if (currentContainer == "MP4") {
-//                 ui->videoVideoCodecDropdown->addItems({"avc1 (H.264)", "av01 (AV1)", "hev1 (H.265)"});
-//                 ui->videoAudioCodecDropdown->addItems({"mp4a (AAC)", "mp3"});
-//             } else if (currentContainer == "MKV") {
-//                 ui->videoVideoCodecDropdown->addItems({"avc1 (H.264)", "vp9", "av01 (AV1)", "hev1 (H.265)"});
-//                 ui->videoAudioCodecDropdown->addItems({"mp4a (AAC)", "opus", "mp3", "flac"});
-//             } else if (currentContainer == "WebM") {
-//                 ui->videoVideoCodecDropdown->addItems({"vp9", "av01 (AV1)"});
-//                 ui->videoAudioCodecDropdown->addItems({"opus", "vorbis"});
-//             } else if (currentContainer == "MOV") {
-//                 ui->videoVideoCodecDropdown->addItems({"avc1 (H.264)", "hev1 (H.265)", "prores"});
-//                 ui->videoAudioCodecDropdown->addItems({"mp4a (AAC)", "pcm"});
-//             } else if (currentContainer == "AVI") {
-//                 ui->videoVideoCodecDropdown->addItems({"mpeg4 (Xvid)", "avc1 (H.264)"});
-//                 ui->videoAudioCodecDropdown->addItems({"mp3", "pcm"});
-//             } else if (currentContainer == "FLV") {
-//                 ui->videoVideoCodecDropdown->addItems({"avc1 (H.264)", "flv1"});
-//                 ui->videoAudioCodecDropdown->addItems({"mp4a (AAC)", "mp3"});
-//             }
-//         }
-//     }
-// }
 
 void MainGUI::on_addTitleButton_clicked() {
     if (ui->advancedFileNameInput->toPlainText().length() < 247) {
